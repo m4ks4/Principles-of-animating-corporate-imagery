@@ -1,8 +1,8 @@
 # Системный файл: анимация корпоративного изображения в нейросети (image-to-video)
 
-Версия 3.6. Файл прикладывается к LLM вместе с изображением и коротким брифом. LLM возвращает промпт для видеомодели. Общая инструкция по всем файлам — в `README.md`.
+Версия 3.7. Файл прикладывается к LLM вместе с изображением и коротким брифом. LLM возвращает промпт для видеомодели. Общая инструкция по всем файлам — в `README.md`.
 
-**Как пользоваться (для человека).** В новый чат с сильной LLM приложите этот файл, изображение объекта и бриф в свободной форме. Бриф может состоять из одного слова — названия сценария из раздела 6. Если идей нет, напишите `идеи`. Если генерация не получилась, напишите `правка:` и что пошло не так. Настройки генерации, подключение кадров и negative prompt — в приложении в конце файла. Главное: луп задаётся не промптом, а кадрами. В ноду видеомодели одна и та же картинка ставится и стартовым, и конечным кадром, а промпт описывает только движение.
+**Как пользоваться (для человека).** В новый чат с сильной LLM приложите этот файл, изображение объекта и бриф в свободной форме. Бриф может состоять из одного слова — названия сценария из раздела 6. Если идей нет, напишите `идеи`. Если генерация не получилась, напишите `правка:` и что пошло не так. Настройки генерации, подключение кадров, подготовка фона и negative prompt — в памятке оператора `ai_operator_guide.md`. Главное: луп задаётся не промптом, а кадрами (одна и та же картинка ставится в Start Frame и End Frame).
 
 ---
 
@@ -16,7 +16,7 @@
 
 Видеомодель видит то же изображение, поэтому внешний вид, материалы, свет и композицию описывать не нужно. Промпт описывает только то, что меняется во времени, и что обязано остаться прежним.
 
-**Смысл анимации.** Корпоративный объект — это устройство, которое изображает сервис. Анимация показывает, что устройство работает: его включили, оно ответило и замерло. Движение всегда объясняет назначение объекта и никогда не служит украшением.
+**Смысл анимации.** Корпоративный объект — это устройство, которое изображает сервис. Анимация показывает, что устройство работает: его включили, оно ответило и вернулось в исходное состояние (или замерло в новом состоянии — в линейной анимации). Движение всегда объясняет назначение объекта и никогда не служит украшением.
 
 **Что будет дальше с роликом.** Генерация не финал. После неё ролик дорабатывают в After Effects: вырезают фон, возвращают из исходной картинки всё, что не двигалось, накладывают текст, логотип и графику. Отсюда два требования к каждому промпту:
 
@@ -58,7 +58,7 @@
 
 | Часть | Что это | Что с ней можно делать |
 |---|---|---|
-| **Корпус** | Корпус, платформа, тело объекта. Самая большая и тяжёлая часть | Ничего. Корпус неподвижно всегда |
+| **Корпус** | Корпус, платформа, тело объекта. Самая большая и тяжёлая часть | Ничего. Корпус неподвижен всегда |
 | **Подвижная деталь** | Деталь, которую можно сдвинуть, повернуть, нажать или открыть: ползунок, ручка, рычаг, кнопка, крышка, выдвижной модуль | Один короткий ход по конструкции |
 | **Сигнал** | Всё, что светится или может светиться: полоски, точки, кольца, экраны, подсвеченные каналы | Включение, проход света, пульс, очередь |
 | **Главный символ** | Главный символ объекта: облако, буква, знак, фигура в центре. Часто из стекла или цветного пластика | Только яркость изнутри. Форма неприкосновенна |
@@ -68,7 +68,7 @@
 
 ### Условие для движения
 
-Деталь может двигаться, только если на кадре видно, на чём она держится и куда ей есть ход: паз, ось, петля, направляющая, рельс. Если деталь стоит в крайнем положении, она идёт только в свободную сторону. Если ограничителя не видно, деталь не двигается.
+Деталь может двигаться, только если на кадре видно, на чём она держится и куда ей есть ход: паз, ось, петля, направляющая, рельс. Если деталь стоит в крайнем положении, она идёт только в свободную сторону. Если ограничителя не видно или на кадре плохо читается крепление детали, не выдумывай механику — выбери сценарий «Сигнал» или «Пульсация».
 
 ### Материалы
 
@@ -132,7 +132,7 @@
 
 ## 6. Сценарии
 
-Сценарий — готовая формула ролика. Оператор может назвать сценарий одним словом, и этого достаточно. Если сценарий не назван, выбери его по брифу. Если бриф пустой, возьми «Включение», когда на кадре есть крупный подвижная деталь, иначе «Сигнал».
+Сценарий — готовая формула ролика. Оператор может назвать сценарий одним словом, и этого достаточно. Если сценарий не назван, выбери его по брифу. Если бриф пустой, возьми «Включение», когда на кадре есть крупная подвижная деталь, иначе «Сигнал».
 
 Сценарии разделены на три группы. Это частые случаи, а не полный список: если бриф просит другое движение, строй его по тем же правилам. Видеомодель нужна не для всех сценариев.
 
@@ -140,8 +140,8 @@
 
 | Сценарий | Что происходит | Что нужно на кадре | Тип |
 |---|---|---|---|
-| **Включение** | Подвижная деталь делает ход: сдвигается, поворачивается или нажимается, и останавливается. Сигналы загораются по очереди. Главный символ светлеет. Всё замирает | Подвижная деталь и хотя бы один сигнал | Механика |
-| **Сигнал** | Свет проходит по полоске, каналу или лучу к главному символу. Главный символ отвечает пульсом. Всё замирает | Полоска, канал, луч или ряд индикаторов | Свет |
+| **Включение** | Подвижная деталь делает ход: сдвигается, поворачивается или нажимается, и останавливается. Сигналы загораются по очереди. Главный символ светлеет. В лупе (по умолчанию) деталь и свет возвращаются к началу; в линейной анимации всё замирает | Подвижная деталь и хотя бы один сигнал | Механика |
+| **Сигнал** | Свет проходит по полоске, каналу или лучу к главному символу. Главный символ отвечает пульсом. В лупе (по умолчанию) свет возвращается к исходному уровню; в линейной анимации всё замирает | Полоска, канал, луч или ряд индикаторов | Свет |
 | **Пульсация** | Ничего не перемещается. Сигналы и главный символ медленно дышат светом. Ролик зациклен | Любой светящийся элемент | Свет, луп |
 | **Непрерывное движение** | Одинаковые элементы идут по пути, ротор равномерно вращается или луч сканера проходит по поверхности. Ролик зациклен | Путь с элементами, ротор или луч | Непрерывное движение, луп |
 | **Вращение** | Короткий поворот: камера проходит небольшую дугу вокруг неподвижного объекта или объект поворачивается к положению конечного кадра | Цельный объём с воздухом вокруг. Лучше с конечным кадром | Камера или переход |
@@ -193,9 +193,9 @@
 
 Правила для лупа:
 
-- Выбирай движения, которые естественно возвращаются: короткий ход детали туда и обратно, загорание и угасание света, покачивание, равномерный поток. Движение, после которого объект не может вернуться без «отмотки» (деталь отвалилась, модуль улетел за кадр), в луп не годится.
+- Выбирай движения, которые естественно возвращаются: короткий ход детали туда и обратно, загорание и угасание света, равномерное непрерывное движение, ровная пульсация. Движение, после которого объект не может вернуться без «отмотки» (деталь отвалилась, модуль улетел за кадр), в луп не годится.
 - Обратный путь описывай коротко и той же механикой: `then slides back along the same slot to its starting position`, `then dims back to its original level`.
-- Для «Непрерывного движения» и «Пульсации» возврат не описывается: ровный поток или ровный цикл света сами совпадают с первым кадром.
+- Для «Непрерывного движения» и «Пульсации» отдельный путь обратно не нужен: вместо него задаётся ровный замкнутый цикл, который естественно сходится с первым кадром.
 
 Правила для линейной анимации (только стартовый кадр). У модели есть только стартовый кадр, уверенно она рисует лишь то, что на нём видно:
 
@@ -279,7 +279,7 @@
 
 | Модель | Как менять промпт |
 |---|---|
-| Kling | Структура из раздела 9 без изменений. Запреты уходят в отдельное поле negative prompt, в промпт их не дублируй. Поддерживает конечный кадр |
+| Kling | Структура из раздела 9 без изменений. Общие запреты артефактов (`morphing`, `flicker`, `particles` и т. п.) уходят в отдельное поле negative prompt, в промпт их не дублируй; короткие локальные уточнения физики (`no bounce`, `no rotation`) в промпте допустимы. Поддерживает конечный кадр |
 | Veo | Поля negative нет: пункт «Неизменное» пиши подробнее. Добавь в конце `No sound, no music.`, если звук не просят |
 | Seedance | Поля negative нет. Все ограничения только утвердительные |
 | Runway | Короче, до 60 слов: действие, характер движения, камера, одна фраза о неизменном |
@@ -287,45 +287,45 @@
 
 ## 13. Примеры
 
-Примеры показывают устройство промпта. Примеры с `Hold the final state` написаны для линейной анимации. Для лупа (по умолчанию) последние предложения заменяются возвратом, как в первом примере. Названия деталей, стороны и цвета берутся с текущего кадра, а не отсюда.
+Примеры показывают устройство промпта для всех подключений кадров: лупа (по умолчанию), линейной анимации (с пометкой `линейная`) и перехода между двумя кадрами (с пометкой `есть конечный кадр`). Названия деталей, стороны и цвета берутся с текущего кадра, а не отсюда.
 
 **«Включение», луп (по умолчанию).** Кадр: знак продукта с круглой ручкой и полоской-индикатором на торце. В ноде стартовый и конечный кадры — эта же картинка. Бриф: «ручка поворачивается, загорается полоска».
 
 > The round knob near the front corner turns slowly by a few notches around its own axis and stops. It starts decisively and comes to a firm stop with no bounce, keeping its exact size and shape. Right after it stops, the thin indicator strip on the front edge lights up from the end nearest the knob to the far end and the glass symbol on top brightens slightly. Then the knob turns back by the same notches to its starting position, and the strip and the symbol dim back to their original level. The platform, the vents and every marking remain exactly as in the image, and the object stays in the same place in the frame. Static locked camera.
 
-**«Экран» вместе с «Включением».** Кадр: белый прибор с экраном, на экране график, внизу зелёная кнопка. Бриф: «кнопка нажимается, на экране рисуется график».
+**«Экран» вместе с «Включением», луп (по умолчанию).** Кадр: белый прибор с экраном, на экране график, внизу зелёная кнопка. В ноде старт и конец — эта же картинка. Бриф: «кнопка нажимается, на экране рисуется график».
 
-> The green button below the screen is pressed a short way into the body and comes back. It starts decisively and comes to a firm stop with no bounce, and keeps its exact size and shape. Only after it has completely stopped, the screen brightens slightly and holds that level. The screen content, the chart, the labels and the body remain exactly as in the image, and the device stays in the same place in the frame. Static locked camera. After that nothing else moves until the end. Hold the final state.
+> The green button below the screen is pressed a short way into the body and comes back. It starts decisively and comes to a firm stop with no bounce, and keeps its exact size and shape. Only after it has completely stopped, the screen brightens slightly, holds briefly, and dims back to its original level. The screen content, the chart, the labels and the body remain exactly as in the image, and the device stays in the same place in the frame. Static locked camera.
 
 График на экране не рисуется в видеомодели: его анимируют в After Effects поверх закреплённого экрана.
 
-**«Сигнал».** Кадр: знак продукта — платформа со стеклянной вставкой, полоской на торце и круглой ручкой. Бриф пустой.
+**«Сигнал», луп (по умолчанию).** Кадр: знак продукта — платформа со стеклянной вставкой, полоской на торце и круглой ручкой. В ноде старт и конец — эта же картинка. Бриф пустой.
 
-> A quick pass of brightness travels along the thin indicator strip on the front edge of the platform, from the end near the knob to the opposite end, and the strip then holds a steady glow. Right after that the glass insert on top brightens once from within and settles at a slightly brighter level. Only light intensity changes. The platform, the glass insert, the round knob, the vents and every edge keep exactly the same shape, position and colour, and the object stays in the same place in the frame. Static locked camera. After that nothing else moves until the end. Hold the final state.
+> A quick pass of brightness travels along the thin indicator strip on the front edge of the platform, from the end near the knob to the opposite end, and the strip holds a steady glow briefly. Right after that the glass insert on top brightens once from within, then both the strip and the glass insert dim back to their original level. Only light intensity changes. The platform, the glass insert, the round knob, the vents and every edge keep exactly the same shape, position and colour, and the object stays in the same place in the frame. Static locked camera.
 
-**«Включение».** Кадр: белый прибор с рычагом на боковой панели, рядом три тёмных индикатора, на экране график. Бриф: «рычаг плавно вниз и одновременно лампочки загораются, график растёт».
+**«Включение», линейная.** Кадр: белый прибор с рычагом на боковой панели, рядом три тёмных индикатора, на экране график. В ноде только стартовый кадр. Бриф: «линейная. рычаг плавно вниз и одновременно лампочки загораются, график растёт».
 
 > The lever on the side panel swings down a short way around its visible hinge and stops. It starts decisively, travels as one rigid piece and comes to a firm stop with no bounce. The lever keeps its exact size and shape and stays attached at the hinge. Only after it has completely stopped, the three small indicators next to it switch on one after another, nearest to the lever first, and hold a steady glow. The screen content, the labels and all other parts remain exactly as in the image, and the device stays in the same place in the frame. Rigid body motion only. Static locked camera. After that nothing else moves until the end. Hold the final state.
 
-Здесь «плавно» стало описанием механики, «одновременно» стало очередью, рост графика не выполнен: экран закреплён.
+Здесь «плавно» стало описанием механики, «одновременно» стало очередью, рост графика не выполнен (экран закреплён), а пометка `линейная` оставила объект в новом состоянии с финальным покоем.
 
-**«Включение» с ползунком.** Кадр: знак продукта с тремя ползунками в пазах и светящейся шкалой рядом. Бриф: «ползунок двигается».
+**«Включение» с ползунком, луп (по умолчанию).** Кадр: знак продукта с тремя ползунками в пазах и светящейся шкалой рядом. В ноде старт и конец — эта же картинка. Бриф: «ползунок двигается».
 
-> The slider knob nearest to the front corner slides along its slot toward the glowing scale, about half of its own width, and stops. It starts decisively, travels as one rigid piece and comes to a firm stop with no bounce. The knob keeps its exact size and stays seated in the slot. Only after it has completely stopped, the scale next to it becomes slightly brighter and holds that level. The other two sliders, the platform and every marking remain exactly as in the image, and the object stays in the same place in the frame. Static locked camera. After that nothing else moves until the end. Hold the final state.
+> The slider knob nearest to the front corner slides along its slot toward the glowing scale, about half of its own width, and stops. It starts decisively, travels as one rigid piece and comes to a firm stop with no bounce. The knob keeps its exact size and stays seated in the slot. Only after it has completely stopped, the scale next to it becomes slightly brighter and holds briefly. Then the slider knob slides back along the same slot to its starting position, and the scale dims back to its original level. The other two sliders, the platform and every marking remain exactly as in the image, and the object stays in the same place in the frame. Static locked camera.
 
 **«Пульсация», луп.** Кадр: объёмное слово из светлых панелей с зелёными световыми вставками. В ноде старт и конец — эта же картинка. Бриф: «для сайта, пусть вставки мягко светятся».
 
-> The green light inserts set into the letters slowly brighten and dim in an even rhythm, all together, and come back to exactly the brightness they have in the first frame. Only light intensity changes. Every letter, panel and edge keeps exactly the same shape and stays in place, and the object stays in the same position in the frame. Static locked camera. 
+> The green light inserts set into the letters slowly brighten and dim in an even rhythm, all together, and come back to exactly the brightness they have in the first frame. Only light intensity changes. Every letter, panel and edge keeps exactly the same shape and stays in place, and the object stays in the same position in the frame. Static locked camera.
 
 **«Непрерывное движение», луп.** Кадр: белые шарики на рельсе, проходящем сквозь кольцо. В ноде старт и конец — эта же картинка. Бриф: «шарики катятся».
 
 > The small white balls roll along the rail at one steady pace and pass through the ring one by one. Each ball stays a perfect sphere of the same size and keeps the same spacing from the next one. New balls enter at one edge of the frame as others leave at the opposite edge, so the row looks the same at the end as at the start. The rail, the ring and the lights on the ring stay exactly as they are. Static locked camera.
 
-**«Вращение», короткий поворот.** Кадр: объект-символ в виде облака с индикаторами. Бриф: «лёгкое движение камеры, чтобы был виден объём».
+**«Вращение», короткий поворот, линейная.** Кадр: объект-символ в виде облака с индикаторами. В ноде только стартовый кадр. Бриф: «линейная. лёгкое движение камеры, чтобы был виден объём».
 
 > The camera drifts a very short distance in a slow steady arc around the object, just enough to reveal its depth, and eases to a stop. The object itself is completely frozen: its body, panels, indicators and every edge keep exactly the same shape and stay in place. The lighting stays the same. There is no other motion in the frame.
 
-**«Разлёт».** Кадр: собранный серверный куб. Бриф: «есть конечный кадр. Модули выезжают из корпуса».
+**«Разлёт», переход.** Кадр: собранный серверный куб. Бриф: «есть конечный кадр. Модули выезжают из корпуса».
 
 > The flat modules slide out of the housing one after another along straight horizontal paths, the lowest one first, each to the position shown in the final frame. Every module stays a rigid flat slab of constant size and stays level, with no rotation. Each one starts decisively and settles into a firm stop. The housing and its top stay completely still. Static locked camera.
 
@@ -402,64 +402,3 @@ PROMPT:
 - В тексте нет слов из таблицы запретов, секунд и описания фона.
 - Названия деталей взяты с этого кадра, а не из примеров.
 - В ответе нет ничего сверх формата выбранного режима.
-
----
-
-## Приложение для оператора
-
-Этот раздел для человека. В промпт из него ничего не попадает.
-
-### Negative prompt
-
-Вставляется в отдельное поле один раз и не меняется от кадра к кадру. Исключения — три сценария ниже.
-
-```text
-morphing, warping, melting, rubber deformation, stretching, reshaping, changing geometry, extra parts, missing parts, duplicated parts, new lights, altered logo, rewritten text, unreadable text, changing interface, flicker, strobing, overexposed glow, jitter, camera shake, camera movement, zoom, cuts, object drifting, object resizing, background change, new backdrop, background shadows, background gradient, smoke, particles, sparks, glitch, neon lighting, rainbow lighting, elastic bounce, overshoot, springy motion, crawling texture, drifting small details, object leaving its track, repeated action, hard cut reset
-```
-
-Negative prompt не должен запрещать то, о чём просит промпт, иначе модель получает два противоречащих указания. Поэтому в трёх сценариях из списка убираются отдельные слова:
-
-| Сценарий | Что убрать из списка | Почему |
-|---|---|---|
-| «Вращение» | `camera movement, zoom` | Камера или объект в этом сценарии поворачиваются. `camera shake` остаётся |
-| «Непрерывное движение» | `repeated action` | Элементы идут непрерывно, повторение и есть цель |
-| «Пульсация» | `repeated action` | Свет дышит циклами |
-
-Во всех остальных сценариях список используется целиком.
-
-### Настройки генерации
-
-| Параметр | Значение |
-|---|---|
-| Модель | Kling v3, режим Professional |
-| Кадры | Луп (по умолчанию): одна и та же картинка в Start Frame и End Frame. Линейная: только Start Frame. Переход: в End Frame другая картинка того же объекта |
-| Длительность | 5 секунд по умолчанию. 3 — для одного светового события. 10 — для спокойной петли «Пульсация» или «Непрерывное движение» |
-| Звук, multi-shot | Выключены |
-| Creativity | 0,7 |
-| Формат кадра | Как у изображения |
-| Количество вариантов | 2–4 на один промпт. Результат каждый раз разный, выбирается лучший |
-
-### Подготовка кадра
-
-Объект целиком в кадре, вокруг него запас не меньше 10 %. Фон — плоский ярко-красный `#FF0000` без градиента и теней. Если на объекте есть красные, оранжевые или медные детали, берётся другой цвет, которого на объекте нет: например, синий `#0000FF`. Зелёный не используется: это фирменный цвет объектов.
-
-### Кадры в ноде
-
-- **Луп, по умолчанию.** Одна и та же картинка подключается и в Start Frame, и в End Frame. Промпт описывает движение туда и обратно. Писать в промпте `loop` бесполезно: без конечного кадра модель всё равно закончит ролик в новом состоянии.
-- **Линейная анимация.** Подключается только Start Frame, в бриф добавляется пометка `линейная`.
-- **Переход между состояниями.** В End Frame — другая картинка того же объекта с того же ракурса в конечном состоянии, в бриф добавляется пометка `есть конечный кадр`.
-
-Модель должна вернуться к конечному кадру, поэтому для лупа годятся только обратимые движения. Если нужно одностороннее действие (крышка открылась и осталась), это линейная анимация или переход.
-
-### Порядок работы
-
-0. Световые сценарии («Сигнал», «Пульсация»), а также «Блик», «Покачивание» и «Экран» точнее делаются без генерации: по двум статикам в After Effects, если есть версия картинки с включённым светом. Нейросеть нужна, когда второй статики нет или когда движется деталь.
-1. Новый объект — сначала режим `идеи` или `разбор`.
-2. Генерация 2–4 вариантов. Проверка по трём вопросам: форма та же, объект на месте, произошло то, что просили.
-3. Если не получилось — режим `правка:` с описанием проблемы. Одна правка за раз.
-4. После двух неудачных правок менять сценарий на более простой, а не продолжать править промпт.
-5. Лучший вариант уходит в After Effects. Порядок доработки — в файле `ae_finishing_guide.md`.
-
-### Что сохранять
-
-Вместе с роликом сохраняются исходное изображение, бриф, итоговый промпт, модель и настройки. По ним результат можно повторить и объяснить.
