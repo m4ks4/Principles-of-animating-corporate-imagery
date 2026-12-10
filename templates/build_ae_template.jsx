@@ -257,16 +257,24 @@
     var scrLayer = compScreen.layers.add(compScreenContent);
     scrLayer.name = "02_SCREEN_CONTENT (Corner Pin)";
     scrLayer.label = 9;
+    // Screen_Content_Precomp (1000x600) стоит по центру комп-ции 1920x1080 (смещение 460, 240).
+    // ADBE Corner Pin принимает локальные координаты самого слоя (0..1000, 0..600):
     var cp = scrLayer.property("ADBE Effect Parade").addProperty("ADBE Corner Pin");
-    cp.property("ADBE Corner Pin-0001").setValue([660, 340]);  // Upper Left
-    cp.property("ADBE Corner Pin-0002").setValue([1260, 340]); // Upper Right
-    cp.property("ADBE Corner Pin-0003").setValue([660, 700]);  // Lower Left
-    cp.property("ADBE Corner Pin-0004").setValue([1260, 700]); // Lower Right
+    cp.property("ADBE Corner Pin-0001").setValue([180, 90]);   // Upper Left  -> comp [640, 330]
+    cp.property("ADBE Corner Pin-0002").setValue([820, 130]);  // Upper Right -> comp [1280, 370]
+    cp.property("ADBE Corner Pin-0003").setValue([180, 490]);  // Lower Left  -> comp [640, 730]
+    cp.property("ADBE Corner Pin-0004").setValue([820, 530]);  // Lower Right -> comp [1280, 770]
 
     var scrGlass = compScreen.layers.addSolid([0.25, 0.28, 0.33], "01_ORIGINAL_GLASS_SCREEN (Screen 25%)", 1920, 1080, 1.0);
     scrGlass.blendingMode = BlendingMode.SCREEN;
     scrGlass.property("ADBE Transform Group").property("ADBE Opacity").setValue(25);
-    addRectMask(scrGlass, 660, 340, 1260, 700, MaskMode.ADD, 4);
+    var glassMask = scrGlass.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+    var glassQuad = new Shape();
+    glassQuad.vertices = [[640, 330], [1280, 370], [1280, 770], [640, 730]];
+    glassQuad.closed = true;
+    glassMask.property("ADBE Mask Shape").setValue(glassQuad);
+    glassMask.maskMode = MaskMode.ADD;
+    glassMask.property("ADBE Mask Feather").setValue([4, 4]);
 
     // -------------------------------------------------------------------------
     // 4. Композиции макетов (ae_finishing_guide.md, разд. 5)
