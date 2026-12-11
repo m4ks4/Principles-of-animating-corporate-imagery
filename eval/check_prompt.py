@@ -45,7 +45,7 @@ FORBIDDEN_WORDS = [
     (r"\bflicker(?:s|ing)?\b", "Запрещённое слово `flicker` (мерцание)"),
     (r"\bloop(?:s|ing|ed)?\b", "Запрещённое слово `loop` (луп задаётся кадрами, а не текстом)"),
     (r"\bseamless(?:ly)?\b", "Запрещённое слово `seamless` (луп задаётся кадрами)"),
-    (r"\bred background\b|\bblue background\b|\bgreen background\b|#ff0000|#0000ff",
+    (r"\bred background\b|\bblue background\b|\bgreen background\b|#ff0000|#0000ff|#0047bb|#0044cc|#cc0000|#009944",
      "Упоминание цвета/ключевого фона (заставляет модель менять фон)"),
     (r"\b\d+(?:\.\d+)?\s*(?:seconds?|secs?|fps|frames?)\b",
      "Упоминание секунд/кадров (длительность задаётся в настройках)"),
