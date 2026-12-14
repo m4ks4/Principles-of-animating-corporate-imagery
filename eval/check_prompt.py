@@ -12,6 +12,7 @@
 
 Использование:
     pbpaste | python3 eval/check_prompt.py --mode loop
+    python3 eval/check_prompt.py --model flow --file prompt.txt
     python3 eval/check_prompt.py --mode linear --file prompt.txt
     python3 eval/check_prompt.py --check-examples ai_animation_prompt_system.md
 """
@@ -61,6 +62,11 @@ WARNING_WORDS = [
 ]
 
 
+def flow_parts(text: str) -> List[str]:
+    """Separate the one-field constraints from the movement instructions."""
+    return re.split(r"(?im)^[ \t]*negative prompt:[ \t]*\r?$", text)
+
+
 def lint_prompt(
     text: str,
     mode: str = "loop",
@@ -73,6 +79,18 @@ def lint_prompt(
 
     if not stripped:
         return ["Промпт пустой."], warnings
+
+    if model == "flow":
+        parts = flow_parts(stripped)
+        if len(parts) != 2 or not all(part.strip() for part in parts):
+            return ["Для Flow нужны действие и один непустой блок после строки «Negative prompt:»."], warnings
+        stripped, negative = (part.strip() for part in parts)
+        if re.search(r"[А-Яа-яЁё]|negative\s+prompt|```", negative, re.IGNORECASE):
+            errors.append("Проверьте формат ограничений Flow. Нужен один список на английском.")
+        if not re.search(r"[A-Za-z]", negative):
+            errors.append("Список ограничений Flow должен содержать слова.")
+        if not re.search(r"\bone silent shot\b", stripped, re.IGNORECASE):
+            warnings.append("Для Flow без звука добавьте One silent shot.")
 
     # 1. Формат ответа
     if re.search(r"[А-Яа-яЁё]", stripped):
@@ -167,7 +185,9 @@ def check_system_file_examples(path: Path) -> int:
             mode = "linear"
         else:
             mode = "loop"
-        camera_moves = "вращение" in meta_lower and "камер" in meta_lower
+        camera_moves = any(tag in meta_lower for tag in (
+            "поворот камеры", "движение камеры", "оптический наезд"
+        ))
 
         errors, warnings = lint_prompt(prompt.strip(), mode=mode, camera_moves=camera_moves)
         status = "OK" if not errors else "FAIL"
@@ -186,10 +206,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Линтер промптов для ai_animation_prompt_system.md")
     parser.add_argument("--mode", choices=["loop", "linear", "transition"], default="loop",
                         help="Режим подключения кадров (по умолчанию: loop)")
-    parser.add_argument("--model", choices=["kling", "veo", "seedance", "runway", "other"], default="kling",
+    parser.add_argument("--model", choices=["kling", "veo", "seedance", "runway", "flow", "other"], default="kling",
                         help="Целевая видеомодель (по умолчанию: kling)")
     parser.add_argument("--camera-moves", action="store_true",
-                        help="Разрешить движение камеры (сценарий «Вращение»)")
+                        help="Оптический наезд или отдельный облёт. Для вращения детали оставить выключенным")
     parser.add_argument("--file", type=Path, help="Путь к файлу с промптом (иначе читает stdin)")
     parser.add_argument("--check-examples", type=Path,
                         help="Проверить все положительные примеры в указанном системном файле")
@@ -200,7 +220,8 @@ def main() -> int:
 
     text = args.file.read_text(encoding="utf-8") if args.file else sys.stdin.read()
     errors, warnings = lint_prompt(text, mode=args.mode, model=args.model, camera_moves=args.camera_moves)
-    words = len(re.findall(r"[A-Za-z0-9'-]+", text))
+    body = flow_parts(text)[0] if args.model == "flow" else text
+    words = len(re.findall(r"[A-Za-z0-9'-]+", body))
 
     if not errors:
         print(f"[OK] Промпт прошёл автоматическую проверку (mode={args.mode}, model={args.model}, {words} слов).")
