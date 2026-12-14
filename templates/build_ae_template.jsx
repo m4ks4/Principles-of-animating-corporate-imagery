@@ -4,7 +4,7 @@
  *
  * Запуск: File -> Scripts -> Run Script File... -> build_ae_template.jsx
  * Создаёт готовую структуру папок, мастер-композицию доработки AI-видео,
- * 4 сценария без генерации (Блик, Покачивание, Свет по двум статикам, Экран)
+ * 4 сценария без генерации (Блик, Наезд, Свет по двум статикам, Экран)
  * и 3 типовых макета (1x1, 16x9, 9x16) с маркерами хореографии из ae_finishing_guide.md.
  */
 
@@ -175,21 +175,24 @@
         shineBand.trackMatteType = TrackMatteType.ALPHA;
     }
 
-    // 3.2 Покачивание (Float — бесшовная синусоида + ответная тень)
-    var compFloat = proj.items.addComp("Scenario_02_Pokachivanie_Float", 1920, 1080, 1.0, 4.0, FPS);
-    compFloat.parentFolder = fNoGen;
+    // 3.2 Наезд (Zoom — бесшовный косинус Scale 100->104% + параллакс тени)
+    var compZoom = proj.items.addComp("Scenario_02_Naezd_Zoom", 1920, 1080, 1.0, 5.0, FPS);
+    compZoom.parentFolder = fNoGen;
+    addCompMarker(compZoom, 0.0, "Старт 100%");
+    addCompMarker(compZoom, 2.5, "Пик наезда (+4%)");
+    addCompMarker(compZoom, 5.0, "Возврат 100% (луп)");
 
-    var floatCtrl = compFloat.layers.addNull();
-    floatCtrl.name = "FLOAT_CONTROLS";
-    floatCtrl.label = 13; // Yellow
-    addSlider(floatCtrl, "Amplitude_px", 12);
-    addSlider(floatCtrl, "Period_sec", 4);
-    addSlider(floatCtrl, "Tilt_deg", 0.8);
+    var zoomCtrl = compZoom.layers.addNull();
+    zoomCtrl.name = "ZOOM_CONTROLS";
+    zoomCtrl.label = 13; // Yellow
+    addSlider(zoomCtrl, "ScaleDelta_pct", 4);
+    addSlider(zoomCtrl, "Period_sec", 5);
+    addSlider(zoomCtrl, "ShadowRatio", 0.6);
 
-    // Тень под объектом
-    var floatShadow = compFloat.layers.addSolid([0.05, 0.06, 0.08], "SHADOW_ELLIPSE", 640, 140, 1.0);
-    floatShadow.property("ADBE Transform Group").property("ADBE Position").setValue([960, 880]);
-    var shMask = floatShadow.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+    // Тень под объектом (легкий параллакс масштаба)
+    var zoomShadow = compZoom.layers.addSolid([0.05, 0.06, 0.08], "SHADOW_ELLIPSE", 640, 140, 1.0);
+    zoomShadow.property("ADBE Transform Group").property("ADBE Position").setValue([960, 880]);
+    var shMask = zoomShadow.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
     var oval = new Shape();
     // Простой овал через 4 точки Безье
     oval.vertices = [[320, 20], [600, 70], [320, 120], [40, 70]];
@@ -198,28 +201,25 @@
     oval.closed = true;
     shMask.property("ADBE Mask Shape").setValue(oval);
     shMask.property("ADBE Mask Feather").setValue([55, 35]);
+    zoomShadow.property("ADBE Transform Group").property("ADBE Opacity").setValue(28);
 
-    floatShadow.property("ADBE Transform Group").property("ADBE Scale").expression =
-        'var T = thisComp.layer("FLOAT_CONTROLS").effect("Period_sec")("ADBE Slider Control-0001");\n' +
-        'var phase = Math.sin(time * 2 * Math.PI / Math.max(T, 0.1));\n' +
-        'var s = 100 + phase * 4;\n' +
-        '[s, s];';
-    floatShadow.property("ADBE Transform Group").property("ADBE Opacity").expression =
-        'var T = thisComp.layer("FLOAT_CONTROLS").effect("Period_sec")("ADBE Slider Control-0001");\n' +
-        'var phase = Math.sin(time * 2 * Math.PI / Math.max(T, 0.1));\n' +
-        '32 + phase * 6;';
+    zoomShadow.property("ADBE Transform Group").property("ADBE Scale").expression =
+        'var delta = thisComp.layer("ZOOM_CONTROLS").effect("ScaleDelta_pct")("ADBE Slider Control-0001");\n' +
+        'var T = thisComp.layer("ZOOM_CONTROLS").effect("Period_sec")("ADBE Slider Control-0001");\n' +
+        'var ratio = thisComp.layer("ZOOM_CONTROLS").effect("ShadowRatio")("ADBE Slider Control-0001");\n' +
+        'var k = delta * ratio * (1 - Math.cos(time * 2 * Math.PI / Math.max(T, 0.1))) / 2;\n' +
+        '[value[0] + k, value[1] + k];';
 
-    // Парящий объект
-    var floatObj = compFloat.layers.addSolid([0.25, 0.28, 0.33], "OBJECT_PNG_NO_SHADOW (Alt+Drag)", 720, 720, 1.0);
-    floatObj.label = 11;
-    floatObj.property("ADBE Transform Group").property("ADBE Position").expression =
-        'var amp = thisComp.layer("FLOAT_CONTROLS").effect("Amplitude_px")("ADBE Slider Control-0001");\n' +
-        'var T = thisComp.layer("FLOAT_CONTROLS").effect("Period_sec")("ADBE Slider Control-0001");\n' +
-        '[value[0], value[1] + amp * Math.sin(time * 2 * Math.PI / Math.max(T, 0.1))];';
-    floatObj.property("ADBE Transform Group").property("ADBE Rotate Z").expression =
-        'var tilt = thisComp.layer("FLOAT_CONTROLS").effect("Tilt_deg")("ADBE Slider Control-0001");\n' +
-        'var T = thisComp.layer("FLOAT_CONTROLS").effect("Period_sec")("ADBE Slider Control-0001");\n' +
-        'value + tilt * Math.sin((time * 2 * Math.PI / Math.max(T, 0.1)) + Math.PI / 2);';
+    // Объект с бесшовным наездом камеры (Anchor Point в центре объекта/символа)
+    var zoomObj = compZoom.layers.addSolid([0.25, 0.28, 0.33], "OBJECT_PNG (Alt+Drag)", 720, 720, 1.0);
+    zoomObj.label = 11;
+    zoomObj.property("ADBE Transform Group").property("ADBE Scale").expression =
+        'var delta = thisComp.layer("ZOOM_CONTROLS").effect("ScaleDelta_pct")("ADBE Slider Control-0001");\n' +
+        'var T = thisComp.layer("ZOOM_CONTROLS").effect("Period_sec")("ADBE Slider Control-0001");\n' +
+        'var k = delta * (1 - Math.cos(time * 2 * Math.PI / Math.max(T, 0.1))) / 2;\n' +
+        '[value[0] + k, value[1] + k];';
+
+    addGuideText(compZoom, "Поставьте Anchor Point объекта в центр внимания | Для линейного наезда отключите expression и поставьте 2 ключа Scale", 80, 24);
 
     // 3.3 Сигнал и Пульсация по двум статикам (Light Two Statics)
     var compLight = proj.items.addComp("Scenario_03_Light_Two_Statics", 1920, 1080, 1.0, 4.0, FPS);
